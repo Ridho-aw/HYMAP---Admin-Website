@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './styles/Login.css'; 
 import { useNavigate } from "react-router-dom";
-
+import './styles/bootstrap.min.css';
 
 const Login = () => {
   const [username, setUsername] = useState('');
