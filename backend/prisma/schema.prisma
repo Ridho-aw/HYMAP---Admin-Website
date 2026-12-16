@@ -1,0 +1,129 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StatusSopir {
+  TERSEDIA
+  MENGIRIM
+  NONAKTIF
+}
+
+enum StatusPengiriman {
+  TERJADWAL
+  DALAM_PERJALANAN
+  SELESAI
+  DIBATALKAN
+}
+
+enum TipeMutasiStok {
+  MASUK
+  KELUAR
+  PINJAM
+  KEMBALI
+  RUSAK
+}
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  name      String
+  email     String   @unique
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DaerahKiriman {
+  id          Int                @id @default(autoincrement())
+  groupName   String
+  subRegion   String
+  buyersCount Int                @default(0)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  pelanggan   Pelanggan[]
+  pengiriman  JadwalPengiriman[]
+
+  @@unique([groupName, subRegion])
+}
+
+model Pelanggan {
+  id            Int                @id @default(autoincrement())
+  nama          String
+  telepon       String
+  alamat        String
+  galonDipinjam Int                @default(0)
+  daerahId      Int
+  daerah        DaerahKiriman      @relation(fields: [daerahId], references: [id], onDelete: Restrict)
+  pengiriman    JadwalPengiriman[]
+  penjualan     Penjualan[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
+
+model Sopir {
+  id         Int                @id @default(autoincrement())
+  nama       String
+  telepon    String
+  noPolisi   String             @unique
+  status     StatusSopir        @default(TERSEDIA)
+  pengiriman JadwalPengiriman[]
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+}
+
+model StokGalon {
+  id            Int      @id @default(autoincrement())
+  stokTersedia  Int      @default(0)
+  galonDipinjam Int      @default(0)
+  galonRusak    Int      @default(0)
+  updatedAt     DateTime @updatedAt
+}
+
+model RiwayatStokGalon {
+  id         Int            @id @default(autoincrement())
+  tipe       TipeMutasiStok
+  jumlah     Int
+  keterangan String?
+  createdAt  DateTime       @default(now())
+}
+
+model JadwalPengiriman {
+  id           Int              @id @default(autoincrement())
+  pelangganId  Int
+  sopirId      Int?
+  daerahId     Int
+  jumlahGalon  Int
+  tanggalKirim DateTime
+  status       StatusPengiriman @default(TERJADWAL)
+  catatan      String?
+  pelanggan    Pelanggan        @relation(fields: [pelangganId], references: [id], onDelete: Cascade)
+  sopir        Sopir?           @relation(fields: [sopirId], references: [id], onDelete: SetNull)
+  daerah       DaerahKiriman    @relation(fields: [daerahId], references: [id], onDelete: Restrict)
+  penjualan    Penjualan?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model Penjualan {
+  id               Int               @id @default(autoincrement())
+  pengirimanId     Int?              @unique
+  pelangganId      Int
+  jumlahGalon      Int
+  hargaSatuan      Int
+  totalHarga       Int
+  metodePembayaran String            @default("TUNAI")
+  tanggalTransaksi DateTime          @default(now())
+  pengiriman       JadwalPengiriman? @relation(fields: [pengirimanId], references: [id], onDelete: SetNull)
+  pelanggan        Pelanggan         @relation(fields: [pelangganId], references: [id], onDelete: Restrict)
+  createdAt        DateTime          @default(now())
+}
