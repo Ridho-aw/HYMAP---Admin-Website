@@ -1,23 +1,23 @@
 import React, { useState } from 'react';
-import './styles/Login.css'; 
+import './styles/Login.css';
 import { useNavigate } from "react-router-dom";
-import './styles/bootstrap.min.css';
 
 const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
   const navigate = useNavigate();
+  const [showForgotModal, setShowForgotModal] = useState(false);
 
   const handleLogin = (e) => {
-    e.preventDefault(); 
+    e.preventDefault();
     navigate("/dashboard")
   };
 
   return (
     <div className="halo container-fluid">
       <div className="row min-vh-100">
-        
+
         <div className="kiri col-md-5 text-white d-flex flex-column justify-content-center p-5">
           <h1 className="h1-kiri fs-1 fw-bold">HYMAP</h1>
           <p className="p-kiri fst-italic">Hydro Management Application</p>
@@ -51,6 +51,16 @@ const Login = () => {
               />
             </div>
 
+            <div className="text-center m-2">
+              <button
+                type="button"
+                className="btn btn-link text-decoration-none"
+                onClick={() => setShowForgotModal(true)}
+              >
+                Lupa Username/Password?
+              </button>
+            </div>
+
             <button type="submit" className="w-100 btn-custom">
               Login
             </button>
@@ -58,6 +68,34 @@ const Login = () => {
         </div>
 
       </div>
+
+      {showForgotModal && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.5)', zIndex: 1050 }}
+          onClick={() => setShowForgotModal(false)}
+        >
+          <div
+            className="bg-white rounded-4 p-4 shadow"
+            style={{ maxWidth: '380px', width: '90%' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h5 className="fw-bold mb-2">Lupa Username atau Password?</h5>
+            <p className="text-muted small mb-4">
+              Untuk reset akun HYMAP, silakan hubungi admin HYDRO.
+            </p>
+            <div className="d-flex justify-content-end">
+              <button
+                type="button"
+                className="btn-custom"
+                onClick={() => setShowForgotModal(false)}
+              >
+                Mengerti
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
