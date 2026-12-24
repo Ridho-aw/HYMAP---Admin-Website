@@ -8,10 +8,32 @@ const Login = () => {
 
   const navigate = useNavigate();
   const [showForgotModal, setShowForgotModal] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    navigate("/dashboard")
+    setError('');
+    setLoading(true);
+    try {
+      const response = await fetch('http://localhost:3000/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.message || 'Login gagal');
+      }
+
+      navigate('/dashboard');
+    } catch (err) {
+      setError(err.message || 'Tidak dapat terhubung ke server');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -28,42 +50,48 @@ const Login = () => {
 
           <form className="w-100" style={{ maxWidth: '400px' }} onSubmit={handleLogin}>
             <div className="mb-3">
-              <input
-                type="text"
-                className="form-control rounded-pill"
-                id="username"
-                placeholder="Username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </div>
+              <div className='mb-3'>
+                <input
+                  type="text"
+                  className="form-control rounded-pill"
+                  id="username"
+                  placeholder="Username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                />
+              </div>
 
-            <div className="mb-3">
-              <input
-                type="password"
-                className="form-control rounded-pill"
-                id="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
+              <div className="mb-3">
+                <input
+                  type="password"
+                  className="form-control rounded-pill"
+                  id="password"
+                  placeholder="Password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
 
-            <div className="text-center m-2">
-              <button
-                type="button"
-                className="btn btn-link text-decoration-none"
-                onClick={() => setShowForgotModal(true)}
-              >
-                Lupa Username/Password?
-              </button>
-            </div>
+              <div className="text-center m-2">
+                <button
+                  type="button"
+                  className="btn btn-link text-decoration-none"
+                  onClick={() => setShowForgotModal(true)}
+                >
+                  Lupa Username/Password?
+                </button>
+              </div>
 
-            <button type="submit" className="w-100 btn-custom">
-              Login
-            </button>
+              <div>
+                {error && <p className="text-center text-danger" role="alert">{error}</p>}
+
+                <button type="submit" className="w-100 btn-custom" disabled={loading}>
+                  {loading ? 'Memeriksa...' : 'Login'}
+                </button>
+              </div>
+            </div>
           </form>
         </div>
 
