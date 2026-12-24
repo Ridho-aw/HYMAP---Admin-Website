@@ -4,6 +4,8 @@ import Header from "../Header";
 import Sidebar from "../Sidebar";
 import Footer from "../Footer";
 import { fetchAdminUser } from "../../services/dashboardService";
+import "../../styles/AdminLayout.css";
+
 
 function MainLayout() {
     const [AdminUsername, setAdminUsername] = useState(null);
@@ -21,29 +23,32 @@ function MainLayout() {
 
     return (
         <>
-            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
-
-            <div className="d-flex flex-column" style={{ height: "100dvh" }}> 
+            <div className="admin-layout">
                 <Header onToggleSidebar={toggleSidebar} />
 
-                <div
-                    className="d-flex flex-grow-1 position-relative overflow-hidden"
-                    style={{ minHeight: 0 }}
-                >
-                    <Sidebar adminName={AdminUsername?.username} isOpen={isSidebarOpen} />
+                <div className="admin-body">
+                    <Sidebar
+                        adminName={AdminUsername?.username}
+                        isOpen={isSidebarOpen}
+                    />
+
                     {isSidebarOpen && (
-                        <div className="sidebar-overlay d-md-none" onClick={toggleSidebar}></div>
+                        <button
+                            type="button"
+                            className="admin-sidebar-overlay"
+                            aria-label="Tutup menu"
+                            onClick={toggleSidebar}
+                        />
                     )}
 
-                    <div
-                        className="flex-grow-1 transition-all"
-                        style={{ overflowY: "auto", minWidth: 0, minHeight: 0 }}
-                    >
+                    <main className="admin-content">
                         <Outlet context={{ AdminUsername }} />
-                    </div>
+                    </main>
                 </div>
+
                 <Footer />
             </div>
+
         </>
     );
 }
