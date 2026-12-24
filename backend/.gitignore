@@ -6,8 +6,6 @@
 # TypeScript build cache
 *.tsbuildinfo
 
-.env
-
 # Logs
 logs
 *.log
